@@ -1,0 +1,482 @@
+"openapi": "3.0.3"
+"info":
+  "title": "Northline Product API"
+  "version": "1.0.0"
+  "description": "Independent catalog and backend-to-backend partner integration. Security schemes describe bearer API access. Hosted Sites writes also accept verified owner identity matching secret ADMIN_EMAIL; see API.md for the trusted provider boundary. This documentation copy expands response schemas; the runtime contract is /api/openapi.json."
+"servers":
+  -
+    "url": "https://northline-product-exchange.lissomegiraffe2.chatgpt.site"
+  -
+    "url": "http://127.0.0.1:3001"
+    "description": "Local development"
+"paths":
+  "/api/health":
+    "get":
+      "summary": "Check application and own database readiness"
+      "responses":
+        "200":
+          "description": "Ready"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Health"
+        "503":
+          "description": "Database unavailable"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Health"
+  "/api/products":
+    "get":
+      "summary": "List only this application's local products"
+      "responses":
+        "200":
+          "description": "Local product catalog"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ProductCatalog"
+        "500":
+          "description": "Internal error"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+    "post":
+      "summary": "Create a local product"
+      "security":
+        -
+          "bearerAuth": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ProductInput"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Product"
+          "headers":
+            "Location":
+              "description": "Relative URL of the new product"
+              "schema":
+                "type": "string"
+        "400":
+          "description": "Malformed JSON or invalid ID"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "401":
+          "description": "Missing or incorrect administrator token"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "413":
+          "description": "Request body exceeds 16 KiB"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "415":
+          "description": "Content-Type must be application/json"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "422":
+          "description": "Invalid product fields"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "503":
+          "description": "Administrator token or database unavailable"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+  "/api/products/{id}":
+    "parameters":
+      -
+        "name": "id"
+        "in": "path"
+        "required": true
+        "schema":
+          "type": "string"
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+    "get":
+      "summary": "Read one local product"
+      "responses":
+        "200":
+          "description": "Local product"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Product"
+        "400":
+          "description": "Invalid ID"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "404":
+          "description": "Product not found"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+    "put":
+      "summary": "Replace all editable fields of a local product"
+      "security":
+        -
+          "bearerAuth": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ProductInput"
+      "responses":
+        "200":
+          "description": "Updated product"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Product"
+        "404":
+          "description": "Product not found"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "400":
+          "description": "Malformed JSON or invalid ID"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "401":
+          "description": "Missing or incorrect administrator token"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "413":
+          "description": "Request body exceeds 16 KiB"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "415":
+          "description": "Content-Type must be application/json"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "422":
+          "description": "Invalid product fields"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "503":
+          "description": "Administrator token or database unavailable"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+    "delete":
+      "summary": "Delete a local product"
+      "security":
+        -
+          "bearerAuth": []
+      "responses":
+        "204":
+          "description": "Deleted; no response body"
+        "400":
+          "description": "Invalid ID"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "401":
+          "description": "Unauthorized"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "404":
+          "description": "Product not found"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "503":
+          "description": "Administrator token or database unavailable"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+  "/api/external-products":
+    "get":
+      "summary": "Fetch partner products from this backend"
+      "description": "The configured partner origin is called over HTTP(S). Dependency failures return HTTP 200 with status unavailable and an empty products array. The default timeout is 2500 ms, capped at 3000 ms."
+      "responses":
+        "200":
+          "description": "Available or unavailable external catalog"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ExternalCatalog"
+  "/api/admin/verify":
+    "post":
+      "summary": "Verify administrator access via token or hosted owner session"
+      "security":
+        -
+          "bearerAuth": []
+      "responses":
+        "200":
+          "description": "Authorized"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "required":
+                  - "authorized"
+                "properties":
+                  "authorized":
+                    "type": "boolean"
+                    "enum":
+                      - true
+        "401":
+          "description": "Unauthorized"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "503":
+          "description": "Administrator token not configured"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+  "/api/admin/seed":
+    "post":
+      "summary": "Insert missing demonstration product IDs"
+      "description": "Does not overwrite existing products. count is the configured seed count, not the number of inserted rows."
+      "security":
+        -
+          "bearerAuth": []
+      "responses":
+        "200":
+          "description": "Seed completed"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "required":
+                  - "seeded"
+                  - "count"
+                "properties":
+                  "seeded":
+                    "type": "boolean"
+                    "enum":
+                      - true
+                  "count":
+                    "type": "integer"
+                    "minimum": 0
+        "401":
+          "description": "Unauthorized"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+        "503":
+          "description": "Administrator token or database unavailable"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ApiError"
+  "/api/openapi.json":
+    "get":
+      "summary": "Read the runtime OpenAPI contract"
+      "responses":
+        "200":
+          "description": "OpenAPI JSON document"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+"components":
+  "securitySchemes":
+    "bearerAuth":
+      "type": "http"
+      "scheme": "bearer"
+      "description": "Bearer-token flow: ADMIN_TOKEN is a server secret of at least 12 characters. Hosted Sites requests may instead use a recognized owner session, as described in API.md."
+  "schemas":
+    "ProductInput":
+      "type": "object"
+      "required":
+        - "name"
+        - "description"
+        - "category"
+        - "priceCents"
+        - "stock"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "description":
+          "type": "string"
+          "maxLength": 500
+        "category":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 50
+        "priceCents":
+          "type": "integer"
+          "minimum": 0
+          "maximum": 100000000
+          "description": "PLN minor units; 14900 means PLN 149.00."
+        "stock":
+          "type": "integer"
+          "minimum": 0
+          "maximum": 1000000
+    "Product":
+      "allOf":
+        -
+          "$ref": "#/components/schemas/ProductInput"
+        -
+          "type": "object"
+          "required":
+            - "id"
+            - "createdAt"
+            - "updatedAt"
+          "properties":
+            "id":
+              "type": "string"
+              "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+            "createdAt":
+              "type": "string"
+              "format": "date-time"
+            "updatedAt":
+              "type": "string"
+              "format": "date-time"
+    "Supplier":
+      "type": "object"
+      "required":
+        - "id"
+        - "name"
+      "properties":
+        "id":
+          "type": "string"
+        "name":
+          "type": "string"
+    "ProductCatalog":
+      "type": "object"
+      "required":
+        - "apiVersion"
+        - "supplier"
+        - "currency"
+        - "products"
+      "properties":
+        "apiVersion":
+          "type": "string"
+          "enum":
+            - "1"
+        "supplier":
+          "$ref": "#/components/schemas/Supplier"
+        "currency":
+          "type": "string"
+          "enum":
+            - "PLN"
+        "products":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/Product"
+    "ExternalCatalog":
+      "type": "object"
+      "required":
+        - "status"
+        - "supplier"
+        - "currency"
+        - "products"
+        - "error"
+        - "checkedAt"
+      "properties":
+        "status":
+          "type": "string"
+          "enum":
+            - "available"
+            - "unavailable"
+        "supplier":
+          "allOf":
+            -
+              "$ref": "#/components/schemas/Supplier"
+            -
+              "type": "object"
+              "required":
+                - "url"
+              "properties":
+                "url":
+                  "type": "string"
+                  "format": "uri"
+        "currency":
+          "type": "string"
+          "enum":
+            - "PLN"
+        "products":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/Product"
+        "error":
+          "type": "string"
+          "nullable": true
+        "checkedAt":
+          "type": "string"
+          "format": "date-time"
+    "Health":
+      "type": "object"
+      "required":
+        - "status"
+        - "supplier"
+        - "database"
+      "properties":
+        "status":
+          "type": "string"
+          "enum":
+            - "ok"
+            - "unavailable"
+        "supplier":
+          "$ref": "#/components/schemas/Supplier"
+        "database":
+          "type": "string"
+          "enum":
+            - "ready"
+            - "unavailable"
+    "ApiError":
+      "type": "object"
+      "required":
+        - "error"
+      "properties":
+        "error":
+          "type": "object"
+          "required":
+            - "code"
+            - "message"
+          "properties":
+            "code":
+              "type": "string"
+            "message":
+              "type": "string"
+            "fields":
+              "type": "object"
+              "additionalProperties":
+                "type": "string"

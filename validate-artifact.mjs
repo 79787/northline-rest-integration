@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = dirname(fileURLToPath(import.meta.url));
+const source = await readFile(resolve(root, 'dist/server/index.js'), 'utf8');
+const manifest = JSON.parse(await readFile(resolve(root, 'dist/.openai/hosting.json'), 'utf8'));
+const sourceManifest = JSON.parse(await readFile(resolve(root, 'hosting.json'), 'utf8'));
+assert.deepEqual(manifest, sourceManifest);
+assert.equal(manifest.d1, 'DB');
+assert.ok(manifest.project_id);
+assert.equal(await readFile(resolve(root, 'dist/.openai/drizzle/0000_products.sql'), 'utf8'), await readFile(resolve(root, '0000_products.sql'), 'utf8'));
+const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+const worker = await import(moduleUrl);
+assert.equal(typeof worker.default?.fetch, 'function');
+console.log('Artifact valid: ESM fetch handler, Sites manifest and D1 schema.');

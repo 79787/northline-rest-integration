@@ -1,0 +1,9 @@
+dist/
+.data/
+.env
+.env.*
+!.env.example
+.dev.vars
+node_modules/
+*.tar.gz
+.DS_Store
